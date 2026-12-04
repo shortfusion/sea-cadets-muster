@@ -110,6 +110,11 @@
   .confirm-name.unknown { color: #9a6b00; }
   .prompt { font-size: 15px; margin: 0 0 12px; }
   .row.split button { flex: 1; }
+  .diag { margin-top: 14px; border-top: 1px solid var(--grey-2); padding-top: 10px; }
+  .diag summary { font: 600 15px var(--slab); color: var(--navy); cursor: pointer; }
+  .diag pre { font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; background: var(--grey-1); border-radius: 10px;
+    padding: 10px; margin: 10px 0; max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .diag .row { flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -139,6 +144,17 @@
       <button id="cfgShare">Copy setup link</button>
     </div>
     <p id="cfgMsg" class="muted"></p>
+    <details class="diag" id="diag">
+      <summary>NFC diagnostics</summary>
+      <p class="muted">Start NFC, then tap a tag. If a tap adds nothing here but Android shows "New tag scanned", the phone is handing tags to Android instead of Chrome.</p>
+      <pre id="diagInfo"></pre>
+      <div class="row">
+        <button id="diagStart">Start NFC</button>
+        <button id="diagCopy">Copy log</button>
+        <button id="diagClear">Clear</button>
+      </div>
+      <pre id="diagLog">(no NFC events yet)</pre>
+    </details>
   </section>
 
   <p class="seg-label">Action</p>
@@ -581,14 +597,59 @@ function tagValue(message) {
   return '';
 }
 
+/* ---------------------------------------------------------------- NFC diagnostics */
+
+const diag = { log: LS.get('nfclog', []) };
+function nlog(msg) {
+  const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  diag.log.unshift(`${t}  ${msg}`);
+  diag.log = diag.log.slice(0, 60);
+  LS.set('nfclog', diag.log);
+  if ($('#diag').open) $('#diagLog').textContent = diag.log.join('\n') || '(no NFC events yet)';
+}
+function describeMessage(message) {
+  const recs = (message && message.records) || [];
+  if (!recs.length) return '0 records (empty)';
+  return recs.length + ' record(s): ' + recs.map(r => {
+    let v = '';
+    try { if (r.recordType === 'url' || r.recordType === 'text') v = ' "' + clip(new TextDecoder(r.encoding || 'utf-8').decode(r.data), 50) + '"'; } catch {}
+    return r.recordType + v;
+  }).join(', ');
+}
+async function renderDiagInfo() {
+  const lines = [];
+  let device = '';
+  try {
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      const h = await navigator.userAgentData.getHighEntropyValues(['platformVersion', 'model', 'fullVersionList']);
+      const chrome = (h.fullVersionList || []).find(b => /Chrome/.test(b.brand));
+      device = `${h.model || 'unknown model'} · Android ${h.platformVersion || '?'} · ${chrome ? chrome.brand + ' ' + chrome.version : ''}`;
+    }
+  } catch {}
+  lines.push('Device:        ' + (device || navigator.userAgent));
+  lines.push('Web NFC:       ' + (hasNfc ? 'yes' : 'NO (Chrome on Android only)'));
+  lines.push('makeReadOnly:  ' + (hasNfc && 'makeReadOnly' in NDEFReader.prototype ? 'yes' : 'no'));
+  lines.push('Secure page:   ' + (window.isSecureContext ? 'yes' : 'NO') + ' (' + location.protocol + ')');
+  let perm = 'unknown';
+  try { perm = (await navigator.permissions.query({ name: 'nfc' })).state; } catch {}
+  lines.push('NFC permission:' + ' ' + perm);
+  lines.push('Scanning:      ' + (state.scanning ? 'yes' : 'no (tap Start NFC)'));
+  lines.push('Mode / step:   ' + state.mode + (state.mode === 'program' ? ' / ' + enr.step : ''));
+  $('#diagInfo').textContent = lines.join('\n');
+  $('#diagLog').textContent = diag.log.join('\n') || '(no NFC events yet)';
+}
+
 async function startNfc() {
   if (!hasNfc) return false;
   ensureAudio();
   try {
     const reader = new NDEFReader();
+    nlog('scan() requested');
     await reader.scan();
-    reader.addEventListener('reading', onReading);
+    nlog('scan() started: Chrome is listening for tags');
+    reader.addEventListener('reading', e => { nlog(`reading: UID ${e.serialNumber || '?'} · ${describeMessage(e.message)}`); onReading(e); });
     reader.addEventListener('readingerror', () => {
+      nlog('readingerror: a tag was seen but Chrome could not read it');
       // An unformatted blank tag can't be read but can still be written; the pending write handles it.
       if (state.mode === 'program' && (enr.step === 'write' || enr.step === 'lock')) return;
       showResult('warn', 'UNREADABLE', 'Could not read that tag', 'Hold it flat against the back of the phone and try again');
@@ -602,6 +663,7 @@ async function startNfc() {
     requestWakeLock();
     return true;
   } catch (err) {
+    nlog(`scan() failed: ${err.name}: ${err.message}`);
     const local = location.protocol === 'file:' || location.protocol === 'content:';
     const msg = local ? 'NFC does not work from a local file'
               : err.name === 'NotAllowedError' ? 'NFC permission was denied'
@@ -690,11 +752,14 @@ async function programWrite() {
   const ac = enr.abort = new AbortController();
   enr.uid = ''; enr.prev = '';
   programSetStep('write');
-  programPrompt(`Hold ${displayName(enr.id)}'s card flat against the back of the phone.`);
+  programPrompt(`Hold ${displayName(enr.id)}'s card flat against the back of the phone. If Android pops up "New tag scanned" instead, Chrome is not receiving the tag: open Settings (gear) > NFC diagnostics.`);
   showResult('info', 'HOLD CARD TO PHONE', displayName(enr.id), `Writing ${enr.url}`);
   try {
+    nlog(`write() armed: ${enr.url}`);
     await state.reader.write({ records: [{ recordType: 'url', data: enr.url }] }, { signal: ac.signal });
+    nlog('write() resolved: tag written');
   } catch (e) {
+    nlog(`write() ended: ${e.name}: ${e.message}`);
     if (ac !== enr.abort || e.name === 'AbortError') return;
     programFail('WRITE FAILED', e.message || 'Could not write the tag',
       'If the tag is locked, use a new tag. Otherwise hold the card still and tap Write again.');
@@ -759,8 +824,11 @@ async function programLock() {
   programPrompt('Verified. Keep holding the card to lock it (or tap it again).');
   showResult('info', 'LOCKING', displayName(enr.id), 'Keep the card against the phone');
   try {
+    nlog('makeReadOnly() armed');
     await state.reader.makeReadOnly({ signal: ac.signal });
+    nlog('makeReadOnly() resolved: tag locked');
   } catch (e) {
+    nlog(`makeReadOnly() ended: ${e.name}: ${e.message}`);
     if (ac !== enr.abort || e.name === 'AbortError') return;
     programFail('LOCK FAILED', e.message || 'Could not lock the tag',
       'The tag is written and verified but NOT locked. Tap Write again to retry.');
@@ -993,6 +1061,14 @@ function init() {
   $('#nfcBtn').onclick = () => startNfc();
   $('#qrBtn').onclick = () => (qr.stream ? stopQr() : startQr());
   $('#qrOff').onclick = () => startQr();
+  $('#diag').addEventListener('toggle', () => { if ($('#diag').open) renderDiagInfo(); });
+  $('#diagStart').onclick = async () => { await startNfc(); renderDiagInfo(); };
+  $('#diagClear').onclick = () => { diag.log = []; LS.set('nfclog', []); renderDiagInfo(); };
+  $('#diagCopy').onclick = async () => {
+    const text = $('#diagInfo').textContent + '\n\n' + diag.log.join('\n');
+    try { await navigator.clipboard.writeText(text); $('#diagCopy').textContent = 'Copied'; setTimeout(() => { $('#diagCopy').textContent = 'Copy log'; }, 1500); }
+    catch { $('#diagLog').textContent = text; }
+  };
   $('#enrManualBtn').onclick = programManual;
   $('#enrManual').addEventListener('keydown', e => { if (e.key === 'Enter') programManual(); });
   $('#enrRescan').onclick = () => programBegin(true);
@@ -1006,6 +1082,7 @@ function init() {
   window.addEventListener('online', () => { state.netError = ''; flush(); });
   window.addEventListener('offline', () => { state.netError = 'Offline'; renderNet(); });
   document.addEventListener('visibilitychange', () => {
+    if (state.scanning) nlog('page ' + document.visibilityState + (document.visibilityState === 'hidden' ? ' (Chrome pauses NFC)' : ' (NFC resumes)'));
     if (document.visibilityState === 'hidden') {
       if (qr.stream) stopQr(true); // release the camera; resume when visible
     } else {
