@@ -8,6 +8,7 @@ A single-page web app the Master at Arms runs on a phone. Cadets are checked in 
 |---|---|
 | `index.html` | The phone app: one self-contained file, no build step |
 | `apps-script/Code.gs` | Google Apps Script backend bound to the Sheet (Roster, Log, Tags, Today) |
+| `docs/design/card-identity-and-router.md` | DRAFT design for production card identifiers (`bzqr.us`), the lost-card page and multi-unit routing |
 
 ## Card format
 
