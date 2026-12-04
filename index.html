@@ -130,6 +130,7 @@
 
 <main>
   <section id="support" class="notice hidden"></section>
+  <section id="scriptNotice" class="notice hidden"></section>
 
   <section id="settings" class="card hidden">
     <h2>Setup</h2>
@@ -285,6 +286,7 @@ const LS = {
   set(k, v) { try { localStorage.setItem('muster.' + k, JSON.stringify(v)); } catch {} }
 };
 
+const EXPECTED_SCRIPT_VERSION = 3; // SCRIPT_VERSION in apps-script/Code.gs that this page needs
 const DUP_WINDOW_MS = 20000;   // matches DUPLICATE_WINDOW_SECONDS in Code.gs
 const SAME_TAG_MS = 4000;      // ignore the same NFC tag re-reading while it is held to the phone
 const QR_HOLD_MS = 2500;       // a QR code must leave the frame this long before it counts again
@@ -575,6 +577,18 @@ function applyResult(r) {
   LS.set('recent', state.recent);
 }
 
+/** Warns when the deployed Apps Script is older than this page expects. */
+function checkScriptVersion(v) {
+  const old = (v || 1) < EXPECTED_SCRIPT_VERSION;
+  state.scriptOld = old;
+  const n = $('#scriptNotice');
+  n.classList.toggle('hidden', !old);
+  if (old) n.textContent = `The Google Sheet's script is out of date (version ${v || 1}, this app needs ${EXPECTED_SCRIPT_VERSION}), `
+    + 'so check-in messages from Roster Notes will not appear. In Apps Script, paste the latest apps-script/Code.gs, then '
+    + 'Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy.';
+  return old;
+}
+
 async function loadRoster(quiet = true) {
   if (!state.cfg.url || !state.cfg.token) return null;
   try {
@@ -582,6 +596,7 @@ async function loadRoster(quiet = true) {
     if (!res.ok) throw new Error(res.error === 'unauthorized' ? 'Bad token' : res.error);
     state.roster = Object.fromEntries(res.roster.map(c => [normId(c.id), { name: c.name, rank: c.rank, note: c.note || '' }]));
     LS.set('roster', state.roster);
+    checkScriptVersion(res.scriptVersion);
     // Server truth for today, then replay anything still queued on this phone.
     state.status = { date: todayKey(), map: { ...res.status } };
     for (const ev of state.queue) {
@@ -1081,7 +1096,10 @@ function init() {
       const ping = await (await fetch(state.cfg.url, { redirect: 'follow' })).json();
       if (!ping.ok) throw new Error('URL did not respond as the muster script');
       const res = await loadRoster(false);
-      $('#cfgMsg').textContent = `Connected. ${res.roster.length} cadets on roster; ${Object.keys(res.status).length} scanned today.`;
+      const notes = res.roster.filter(c => c.note).length;
+      $('#cfgMsg').textContent = `Connected. ${res.roster.length} cadets on roster; ${Object.keys(res.status).length} scanned today. `
+        + (state.scriptOld ? `Sheet script is OUT OF DATE (version ${res.scriptVersion || 1}); see the notice above.`
+                           : `Sheet script version ${res.scriptVersion}; ${notes} check-in message${notes === 1 ? '' : 's'} set in Notes.`);
     } catch (e) {
       $('#cfgMsg').textContent = `Failed: ${e.message}. Check the /exec URL, that access is "Anyone", and the token.`;
     }

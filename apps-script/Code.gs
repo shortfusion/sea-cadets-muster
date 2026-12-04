@@ -18,6 +18,10 @@
  *   Today:  who is aboard right now            (Muster menu > Refresh Today sheet)
  */
 
+// Bump when the app depends on new behavior here; the app warns when the deployed script is older.
+// 1 = check-in log, 2 = Tags sheet, 3 = check-in messages from Roster Notes.
+const SCRIPT_VERSION = 3;
+
 const SHEET_ROSTER = 'Roster';
 const SHEET_LOG = 'Log';
 const SHEET_TODAY = 'Today';
@@ -85,7 +89,7 @@ function onOpen() {
 
 /** GET is a token-free health check so the app can confirm the URL is right. */
 function doGet() {
-  return json_({ ok: true, service: 'nscc-muster', time: new Date().toISOString() });
+  return json_({ ok: true, service: 'nscc-muster', version: SCRIPT_VERSION, time: new Date().toISOString() });
 }
 
 /**
@@ -233,7 +237,7 @@ function snapshot_() {
   });
   const roster = Object.keys(ctx.roster).map(id =>
     ({ id: id, name: ctx.roster[id].name, rank: ctx.roster[id].rank, note: ctx.roster[id].note }));
-  return { ok: true, drillDate: ctx.today, roster: roster, status: status };
+  return { ok: true, scriptVersion: SCRIPT_VERSION, drillDate: ctx.today, roster: roster, status: status };
 }
 
 /** Writes a "Today" sheet: everyone who has scanned today, aboard first. */
