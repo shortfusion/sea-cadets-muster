@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2350">
+<title>Sea Cadets Muster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* Palette and type follow seacadets.org: navy #1d2350, gold #ffc303, blue #3a84b9, text #272727,
+     greys #f2f2f2 / #e2e2e2 / #d8d6d6; Roboto body, Roboto Slab headings, heavy all-caps display.
+     (The site's display face, Liberator Heavy, is commercial; Archivo Black stands in for it.) */
+  :root {
+    --navy: #1d2350; --navy-2: #2a3170; --gold: #ffc303; --blue: #3a84b9; --ink: #272727;
+    --grey-1: #f2f2f2; --grey-2: #e2e2e2; --grey-3: #d8d6d6; --muted: #5f6470; --white: #ffffff;
+    --in: #1f8a4c; --out: var(--blue); --err: #c0392b; --info: var(--navy);
+    --display: "Archivo Black", "Roboto Slab", Impact, sans-serif;
+    --slab: "Roboto Slab", Georgia, serif;
+    --body: Roboto, Arial, Helvetica, sans-serif;
+    --pill: 30px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--grey-1); color: var(--ink); font: 16px/1.45 var(--body); }
+
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top));
+    background: var(--navy); color: var(--white); box-shadow: 0 2px 8px rgba(29,35,80,.25); }
+  .brand { flex: 1; font-family: var(--display); font-size: 19px; letter-spacing: .04em; text-transform: uppercase; line-height: 1; }
+  .brand span { color: var(--gold); }
+  .pill { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: var(--pill);
+    background: rgba(255,255,255,.12); color: #d9dcf0; white-space: nowrap; }
+  .pill.ok { color: #9be3b8; } .pill.bad { color: #ffb4a8; } .pill.busy { color: var(--gold); }
+
+  button { font: 500 15px var(--body); color: var(--navy); background: var(--white); border: 2px solid var(--navy);
+    border-radius: var(--pill); padding: 9px 18px; cursor: pointer; text-transform: uppercase; letter-spacing: .03em; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .4; }
+  /* seacadets.org uses white text on gold; navy keeps it readable outdoors on a phone. */
+  button.primary { background: var(--gold); border-color: var(--gold); color: var(--navy); font-weight: 700; }
+  button.icon { padding: 4px 10px; font-size: 18px; color: var(--white); background: transparent; border-color: rgba(255,255,255,.35); }
+
+  main { padding: 16px 16px 40px; max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+  .card { background: var(--white); border: 1px solid var(--grey-2); border-radius: 14px; padding: 16px;
+    box-shadow: 0 1px 3px rgba(29,35,80,.06); }
+  .card h2 { margin: 0 0 12px; font: 600 18px var(--slab); color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .count { background: var(--navy); color: var(--white); border-radius: var(--pill); padding: 1px 10px; font: 700 13px var(--body); }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 10px; }
+  label.check { display: flex; gap: 8px; align-items: flex-start; color: var(--ink); }
+  input[type=text], input[type=url], input:not([type]) { display: block; width: 100%; margin-top: 4px; font: 16px var(--body);
+    color: var(--ink); background: var(--white); border: 1px solid var(--grey-3); border-radius: 10px; padding: 10px 12px; }
+  input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { margin-top: 0; flex: 1; }
+  .muted { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .hidden { display: none !important; }
+  .notice { background: #fff6d6; border: 1px solid var(--gold); border-left-width: 6px; color: var(--ink); border-radius: 10px; padding: 12px; font-size: 14px; }
+
+  .seg { display: grid; gap: 4px; background: var(--grey-2); padding: 4px; border-radius: var(--pill); }
+  .seg.four { grid-template-columns: repeat(4, 1fr); } .seg.three { grid-template-columns: repeat(3, 1fr); }
+  .seg button { border: none; background: transparent; padding: 9px 0; color: var(--navy); font-size: 13px; }
+  .seg button.active { background: var(--navy); color: var(--white); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .seg-label { font: 600 13px var(--slab); color: var(--navy); margin: 0 0 -8px 6px; }
+
+  .result { border-radius: 14px; padding: 22px 18px; text-align: center; min-height: 160px; color: var(--white);
+    display: flex; flex-direction: column; justify-content: center; gap: 6px; transition: background .2s, opacity .4s; }
+  .result.idle { background: var(--white); color: var(--navy); border: 2px dashed var(--grey-3); }
+  .result.in { background: var(--in); } .result.out { background: var(--out); }
+  .result.warn { background: var(--gold); color: var(--navy); } .result.err { background: var(--err); } .result.info { background: var(--info); }
+  .result.stale { opacity: .6; }
+  .r-action { font-family: var(--display); font-size: 30px; letter-spacing: .03em; text-transform: uppercase; line-height: 1.1; }
+  .r-name { font: 600 22px var(--slab); overflow-wrap: anywhere; }
+  .r-meta { font-size: 14px; opacity: .9; overflow-wrap: anywhere; }
+  .big { width: 100%; padding: 14px; font-size: 17px; }
+  #nfcBtn.live { opacity: 1; background: #e3f3ea; border-color: var(--in); color: var(--in); }
+  #nfcBtn.live::before { content: "● "; }
+
+  .qrbox { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: var(--navy); margin-bottom: 12px; }
+  .qrbox video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .qrbox .reticle { position: absolute; inset: 18%; border: 4px solid var(--gold); border-radius: 14px;
+    box-shadow: 0 0 0 999px rgba(29,35,80,.35); transition: border-color .15s; pointer-events: none; }
+  .qrbox.hit .reticle { border-color: #4cff9a; }
+  .qrbox .off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #d9dcf0; font-size: 15px; text-align: center; padding: 20px; cursor: pointer; }
+
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--grey-2); font-size: 15px; }
+  .list li:first-child { border-top: none; }
+  .list .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .list .sub { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .badge { font: 700 11px var(--body); padding: 3px 9px; border-radius: var(--pill); letter-spacing: .05em; color: var(--white); }
+  .badge.IN { background: var(--in); } .badge.OUT { background: var(--out); } .badge.DUP { background: var(--muted); }
+  .badge.ERR { background: var(--err); } .badge.TAG { background: var(--gold); color: var(--navy); }
+  .pending::after { content: " ●"; color: var(--gold); font-size: 10px; }
+  .empty { color: var(--muted); font-size: 14px; }
+
+  .testmode { margin-left: auto; font: 700 10px var(--body); letter-spacing: .06em; padding: 3px 9px; border-radius: var(--pill);
+    background: var(--gold); color: var(--navy); }
+  .steps { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0 0 14px; }
+  .steps li { flex: 1; text-align: center; font: 500 11px var(--body); text-transform: uppercase; letter-spacing: .03em;
+    padding: 7px 0; border-radius: var(--pill); background: var(--grey-1); color: var(--muted); }
+  .steps li.done { background: #e3f3ea; color: var(--in); }
+  .steps li.done::before { content: "✓ "; }
+  .steps li.active { background: var(--navy); color: var(--white); }
+  .steps li.off { opacity: .45; text-decoration: line-through; }
+  .bigid { font: 700 38px/1.1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; color: var(--navy);
+    text-align: center; padding: 14px 8px; background: var(--white); border: 3px solid var(--gold); border-radius: 14px; overflow-wrap: anywhere; }
+  .confirm-name { text-align: center; font: 600 19px var(--slab); color: var(--navy); margin: 10px 0 2px; }
+  .confirm-name.unknown { color: #9a6b00; }
+  .prompt { font-size: 15px; margin: 0 0 12px; }
+  .row.split button { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Sea Cadets <span>Muster</span></div>
+  <div id="net" class="pill">Not set up</div>
+  <button id="settingsBtn" class="icon" aria-label="Settings">⚙</button>
+</header>
+
+<main>
+  <section id="support" class="notice hidden"></section>
+
+  <section id="settings" class="card hidden">
+    <h2>Setup</h2>
+    <label>Apps Script web app URL
+      <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    </label>
+    <label>Access token
+      <input id="cfgToken" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <label>Device / MAA name
+      <input id="cfgDevice" placeholder="MAA phone 1">
+    </label>
+    <div class="row">
+      <button id="cfgSave" class="primary">Save</button>
+      <button id="cfgTest">Test</button>
+      <button id="cfgShare">Copy setup link</button>
+    </div>
+    <p id="cfgMsg" class="muted"></p>
+  </section>
+
+  <p class="seg-label">Action</p>
+  <nav class="seg four" id="modes" aria-label="Action">
+    <button data-mode="auto" class="active">Auto</button>
+    <button data-mode="in">In</button>
+    <button data-mode="out">Out</button>
+    <button data-mode="program">Program</button>
+  </nav>
+
+  <p class="seg-label" id="inputsLabel">Input</p>
+  <nav class="seg three" id="inputs" aria-label="Input">
+    <button data-input="nfc">NFC tag</button>
+    <button data-input="qr">QR code</button>
+    <button data-input="manual">Manual</button>
+  </nav>
+
+  <section id="result" class="result idle" aria-live="assertive">
+    <div class="r-action" id="rAction">READY</div>
+    <div class="r-name" id="rName"></div>
+    <div class="r-meta" id="rMeta"></div>
+  </section>
+
+  <section id="panel-nfc" class="hidden">
+    <button id="nfcBtn" class="big primary">Start NFC</button>
+  </section>
+
+  <section id="panel-qr" class="card hidden">
+    <div class="qrbox" id="qrBox">
+      <video id="qrVideo" playsinline muted></video>
+      <div class="reticle"></div>
+      <div class="off" id="qrOff">Camera is off. Tap to start.</div>
+    </div>
+    <button id="qrBtn" class="big primary">Start camera</button>
+  </section>
+
+  <section id="panel-manual" class="card hidden">
+    <h2>Manual entry</h2>
+    <div class="row">
+      <input id="manualId" list="rosterList" placeholder="Cadet ID" autocapitalize="characters" autocomplete="off" inputmode="text">
+      <button id="manualBtn" class="primary">Submit</button>
+    </div>
+    <p class="muted">Enter the ID only. Uses the current action.</p>
+  </section>
+
+  <section id="program" class="card hidden">
+    <h2>Program an NFC tag <span class="testmode" id="testMode">TEST MODE · NO LOCK</span></h2>
+    <ol class="steps" id="enrSteps">
+      <li data-step="scan">Scan</li><li data-step="confirm">Confirm</li><li data-step="write">Write</li>
+      <li data-step="verify">Verify</li><li data-step="lock">Lock</li>
+    </ol>
+
+    <div id="enrScan">
+      <div id="enrCamSlot"></div>
+      <div class="row">
+        <input id="enrManual" list="rosterList" placeholder="or type the Cadet ID" autocapitalize="characters" autocomplete="off">
+        <button id="enrManualBtn">Use ID</button>
+      </div>
+    </div>
+
+    <div id="enrConfirm" class="hidden">
+      <p class="prompt">Check this against the cadet's ID card.</p>
+      <div class="bigid" id="enrId"></div>
+      <div class="confirm-name" id="enrName"></div>
+      <p class="muted" id="enrUrl" style="text-align:center"></p>
+      <div class="row split" style="margin-top:12px">
+        <button id="enrRescan">Rescan</button>
+        <button id="enrConfirmBtn" class="primary">Confirm &amp; write</button>
+      </div>
+    </div>
+
+    <div id="enrAction" class="hidden">
+      <p class="prompt" id="enrPrompt"></p>
+      <div class="row split">
+        <button id="enrCancel">Cancel</button>
+        <button id="enrRetry" class="primary hidden">Write again</button>
+        <button id="enrNext" class="primary hidden">Next card</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Aboard <span id="aboardCount" class="count">0</span></h2>
+    <ul id="aboardList" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Recent scans</h2>
+    <ul id="recentList" class="list"></ul>
+  </section>
+
+  <datalist id="rosterList"></datalist>
+</main>
+
+<script>
+'use strict';
+
+/* ---------------------------------------------------------------- card format */
+
+// Cards (QR and NFC) carry a URL of the form https://seacadets.org/?<ID>, ID = letters and digits.
+const CARD_BASE = 'https://seacadets.org/?';
+const CARD_RE = /^https?:\/\/(?:www\.)?seacadets\.org\/?\?([A-Za-z0-9]+)$/i;
+const ID_RE = /^[A-Za-z0-9]+$/;
+const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; // only loaded if BarcodeDetector is missing
+
+// TESTING: false keeps tags rewritable so they can be reused. Set to true for production;
+// after a verified write the tag is then made permanently read-only.
+const LOCK_TAGS = false;
+
+const normId = s => String(s || '').trim().toUpperCase();
+/** Card URL -> ID, or '' if the value is not a cadet card. */
+function cardId(raw) {
+  const m = String(raw || '').trim().match(CARD_RE);
+  return m ? normId(m[1]) : '';
+}
+const cardUrl = id => CARD_BASE + id;
+
+/* ---------------------------------------------------------------- storage + state */
+
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('muster.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('muster.' + k, JSON.stringify(v)); } catch {} }
+};
+
+const DUP_WINDOW_MS = 20000;   // matches DUPLICATE_WINDOW_SECONDS in Code.gs
+const SAME_TAG_MS = 4000;      // ignore the same NFC tag re-reading while it is held to the phone
+const QR_HOLD_MS = 2500;       // a QR code must leave the frame this long before it counts again
+
+const hasNfc = 'NDEFReader' in window;
+const state = {
+  cfg: LS.get('cfg', { url: '', token: '', device: '' }),
+  mode: 'auto',
+  input: LS.get('input', hasNfc ? 'nfc' : 'qr'),
+  roster: LS.get('roster', {}),                    // id -> { name, rank }
+  status: LS.get('status', { date: '', map: {} }), // id -> { action, time }
+  queue: LS.get('queue', []),                      // events not yet confirmed by the sheet
+  recent: LS.get('recent', []),
+  reader: null, scanning: false,
+  lastTap: { uid: '', t: 0 }, flushing: false, netError: '', currentEventId: null,
+  audio: null, wake: null, staleTimer: null
+};
+if (!hasNfc && state.input === 'nfc') state.input = 'qr';
+// Program-a-tag flow: scan -> confirm -> write -> verify -> (lock) -> done
+const enr = { step: 'scan', id: '', url: '', uid: '', prev: '', abort: null, writtenAt: 0 };
+const qr = { stream: null, detect: null, timer: null, busy: false, last: { raw: '', t: 0 }, wanted: false };
+
+const todayKey = () => new Date().toLocaleDateString('en-CA'); // yyyy-mm-dd, local time
+const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clip = (s, n = 60) => { s = String(s); return s.length > n ? s.slice(0, n) + '…' : s; };
+
+function displayName(id) {
+  const c = state.roster[id];
+  return c ? `${c.rank ? c.rank + ' ' : ''}${c.name}`.trim() || id : 'Unknown cadet';
+}
+function isKnown(id) { return !!state.roster[id] || !Object.keys(state.roster).length; }
+
+function ensureToday() {
+  if (state.status.date !== todayKey()) { state.status = { date: todayKey(), map: {} }; LS.set('status', state.status); }
+}
+function currentStatus(id) { ensureToday(); return state.status.map[id] || null; }
+function setStatus(id, action, time) {
+  ensureToday(); state.status.map[id] = { action, time }; LS.set('status', state.status);
+}
+
+/* ---------------------------------------------------------------- UI helpers */
+
+function showResult(kind, action, name, meta) {
+  const el = $('#result');
+  el.className = 'result ' + kind;
+  $('#rAction').textContent = action;
+  $('#rName').textContent = name;
+  $('#rMeta').textContent = meta || '';
+  clearTimeout(state.staleTimer);
+  if (kind !== 'idle') state.staleTimer = setTimeout(() => el.classList.add('stale'), 6000);
+}
+
+function showReady() {
+  if (state.mode === 'program') return; // the Program flow drives the banner itself
+  const prompt = {
+    nfc: hasNfc ? (state.scanning ? 'Hold a card to the back of the phone' : 'Tap Start NFC to begin') : 'NFC is not available on this device',
+    qr: qr.stream ? "Point the camera at the card's QR code" : 'Tap Start camera to begin',
+    manual: 'Type a Cadet ID below'
+  }[state.input];
+  showResult('idle', 'READY', prompt, modeHint());
+}
+
+function modeHint() {
+  return { auto: 'Auto: first scan checks in, next scan checks out',
+           in: 'In: every scan checks in', out: 'Out: every scan checks out',
+           program: 'Program: scan the QR sticker, confirm, write and verify the tag' }[state.mode];
+}
+
+function ensureAudio() {
+  try { state.audio = state.audio || new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+}
+
+function feedback(kind) {
+  const v = { IN: [90], OUT: [60, 50, 60], err: [250] }[kind] || [40];
+  try { navigator.vibrate && navigator.vibrate(v); } catch {}
+  const tones = { IN: [880, 1320], OUT: [1320, 880], err: [220, 180] }[kind] || [660];
+  try {
+    const ctx = state.audio; if (!ctx) return;
+    let t = ctx.currentTime;
+    for (const f of tones) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.3, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.13); t += 0.14;
+    }
+  } catch {}
+}
+
+function renderNet() {
+  const el = $('#net'); const q = state.queue.length;
+  el.className = 'pill';
+  if (!state.cfg.url || !state.cfg.token) { el.textContent = 'Not set up'; el.classList.add('bad'); return; }
+  if (state.flushing) { el.textContent = 'Syncing…'; el.classList.add('busy'); return; }
+  if (state.netError) { el.textContent = (q ? `${q} queued · ` : '') + state.netError; el.classList.add('bad'); return; }
+  if (q) { el.textContent = `${q} queued`; el.classList.add('busy'); return; }
+  el.textContent = 'Synced'; el.classList.add('ok');
+}
+
+function renderAboard() {
+  ensureToday();
+  const aboard = Object.entries(state.status.map).filter(([, s]) => s.action === 'IN')
+    .map(([id, s]) => ({ id, s, n: displayName(id) })).sort((a, b) => a.n.localeCompare(b.n));
+  $('#aboardCount').textContent = aboard.length;
+  $('#aboardList').innerHTML = aboard.length
+    ? aboard.map(a => `<li><span class="who">${esc(a.n)}<div class="sub">${esc(a.id)}</div></span><span class="sub">since ${fmtTime(a.s.time)}</span></li>`).join('')
+    : '<li class="empty">Nobody checked in yet today.</li>';
+}
+
+function renderRecent() {
+  $('#recentList').innerHTML = state.recent.length
+    ? state.recent.map(r => {
+        const badge = r.error ? 'ERR' : r.duplicate ? 'DUP' : r.action;
+        return `<li><span class="badge ${badge}">${badge === 'DUP' ? 'REPEAT' : badge}</span>
+          <span class="who ${r.pending ? 'pending' : ''}">${esc(displayName(r.id))}<div class="sub">${esc(r.id)} · ${esc(r.source)}${r.error ? ' · ' + esc(r.error) : ''}</div></span>
+          <span class="sub">${fmtTime(r.time)}</span></li>`;
+      }).join('')
+    : '<li class="empty">No scans yet.</li>';
+}
+
+function renderRosterList() {
+  $('#rosterList').innerHTML = Object.entries(state.roster)
+    .map(([id, c]) => `<option value="${esc(id)}">${esc(((c.rank || '') + ' ' + (c.name || '')).trim())}</option>`).join('');
+}
+
+function addRecent(item) {
+  state.recent.unshift(item);
+  state.recent = state.recent.slice(0, 40);
+  LS.set('recent', state.recent);
+}
+
+/* ---------------------------------------------------------------- scans from any input */
+
+/**
+ * Common entry point for NFC and QR. raw is the full card value (a URL);
+ * '' means the NFC tag had no readable record.
+ */
+function handleCardValue(raw, source, uid) {
+  const id = cardId(raw);
+
+  if (state.mode === 'program') {
+    if (source === 'qr') programQr(raw, id);
+    return;
+  }
+
+  if (!id) {
+    if (source === 'nfc' && !raw) {
+      showResult('warn', 'BLANK TAG', 'Nothing written on this tag', `UID ${uid || 'unknown'} · use Program to write it`);
+      feedback('err');
+    } else {
+      notACard(raw);
+    }
+    return;
+  }
+  record(id, state.mode, source, uid);
+}
+
+function notACard(raw) {
+  showResult('warn', 'NOT A CADET CARD', clip(raw) || '(empty)', `Expected ${CARD_BASE}<ID>`);
+  feedback('err');
+}
+
+function submitManual() {
+  const v = $('#manualId').value.trim();
+  if (!v) return;
+  const id = ID_RE.test(v) ? normId(v) : cardId(v); // ID only; a pasted card URL is tolerated
+  if (!id) {
+    showResult('warn', 'INVALID ID', clip(v), 'Cadet IDs are letters and digits only');
+    feedback('err');
+    return;
+  }
+  ensureAudio();
+  record(id, state.mode, 'manual', '');
+  $('#manualId').value = '';
+}
+
+/* ---------------------------------------------------------------- recording */
+
+function record(id, mode, source, uid) {
+  if (mode === 'program') mode = 'auto';
+  const now = new Date().toISOString();
+  const cur = currentStatus(id);
+
+  // Repeat scan: mirror the server's duplicate window so the phone and sheet agree.
+  if (mode === 'auto' && cur && Date.now() - new Date(cur.time).getTime() < DUP_WINDOW_MS) {
+    showResult('info', cur.action === 'IN' ? 'ALREADY IN' : 'ALREADY OUT', displayName(id),
+      `${id} · repeat scan ignored`);
+    feedback('dup');
+    return;
+  }
+
+  const action = mode === 'in' ? 'IN' : mode === 'out' ? 'OUT' : (cur && cur.action === 'IN' ? 'OUT' : 'IN');
+  const ev = { eventId: crypto.randomUUID(), cadetId: id, mode, source, uid: uid || '',
+               device: state.cfg.device || '', scannedAt: now };
+
+  setStatus(id, action, now);
+  addRecent({ eventId: ev.eventId, id, action, time: now, source, pending: true });
+  state.currentEventId = ev.eventId;
+
+  const known = isKnown(id);
+  showResult(known ? (action === 'IN' ? 'in' : 'out') : 'warn',
+    action === 'IN' ? 'CHECKED IN' : 'CHECKED OUT', displayName(id),
+    `${id} · ${fmtTime(now)} · ${source}${known ? '' : ' · not on roster'}`);
+  feedback(action);
+
+  state.queue.push(ev); LS.set('queue', state.queue);
+  renderAboard(); renderRecent();
+  flush();
+}
+
+/* ---------------------------------------------------------------- network */
+
+async function api(payload) {
+  const { url, token } = state.cfg;
+  // A plain string body is sent as text/plain, a "simple" request, so the browser
+  // skips the CORS preflight that Apps Script cannot answer.
+  const resp = await fetch(url, { method: 'POST', body: JSON.stringify({ ...payload, token }), redirect: 'follow' });
+  const text = await resp.text();
+  try { return JSON.parse(text); }
+  catch { throw new Error('Bad response'); }
+}
+
+async function flush() {
+  if (state.flushing || !state.queue.length || !state.cfg.url || !state.cfg.token) { renderNet(); return; }
+  if (!navigator.onLine) { state.netError = 'Offline'; renderNet(); return; }
+  state.flushing = true; renderNet();
+  const batch = state.queue.slice(0, 25);
+  let progressed = false;
+  try {
+    const res = await api({ events: batch });
+    if (!res.ok) throw new Error(res.error === 'unauthorized' ? 'Bad token' : (res.error || 'Server error'));
+    const done = new Set(res.results.map(r => r.eventId));
+    state.queue = state.queue.filter(e => !done.has(e.eventId));
+    LS.set('queue', state.queue);
+    for (const r of res.results) applyResult(r);
+    state.netError = ''; progressed = true;
+  } catch (err) {
+    state.netError = navigator.onLine ? (err.message || 'Sync failed') : 'Offline';
+  } finally {
+    state.flushing = false;
+    renderNet(); renderAboard(); renderRecent();
+  }
+  if (progressed && state.queue.length) flush();
+}
+
+function applyResult(r) {
+  const item = state.recent.find(x => x.eventId === r.eventId);
+  if (r.kind === 'tag') {
+    if (item) { item.pending = false; if (!r.ok) item.error = r.error || 'rejected'; }
+    LS.set('recent', state.recent);
+    return;
+  }
+  if (!r.ok) {
+    if (item) { item.pending = false; item.error = r.error || 'rejected'; }
+    LS.set('recent', state.recent);
+    return;
+  }
+  // Only trust the server's status if no newer scan for this cadet is still queued.
+  if (!state.queue.some(e => e.kind !== 'tag' && e.cadetId === r.cadetId)) setStatus(r.cadetId, r.action, r.time);
+  if (item) {
+    const changed = item.action !== r.action;
+    item.pending = false; item.action = r.action; item.duplicate = !!r.duplicate;
+    if (changed && state.currentEventId === r.eventId) {
+      showResult(r.action === 'IN' ? 'in' : 'out', r.action === 'IN' ? 'CHECKED IN' : 'CHECKED OUT',
+        displayName(r.cadetId), `${r.cadetId} · corrected by sheet (another device scanned first)`);
+    }
+  }
+  LS.set('recent', state.recent);
+}
+
+async function loadRoster(quiet = true) {
+  if (!state.cfg.url || !state.cfg.token) return null;
+  try {
+    const res = await api({ action: 'roster' });
+    if (!res.ok) throw new Error(res.error === 'unauthorized' ? 'Bad token' : res.error);
+    state.roster = Object.fromEntries(res.roster.map(c => [normId(c.id), { name: c.name, rank: c.rank }]));
+    LS.set('roster', state.roster);
+    // Server truth for today, then replay anything still queued on this phone.
+    state.status = { date: todayKey(), map: { ...res.status } };
+    for (const ev of state.queue) {
+      if (ev.kind === 'tag') continue;
+      const cur = state.status.map[ev.cadetId];
+      const a = ev.mode === 'in' ? 'IN' : ev.mode === 'out' ? 'OUT' : (cur && cur.action === 'IN' ? 'OUT' : 'IN');
+      state.status.map[ev.cadetId] = { action: a, time: ev.scannedAt };
+    }
+    LS.set('status', state.status);
+    state.netError = '';
+    renderRosterList(); renderAboard(); renderRecent(); renderNet();
+    return res;
+  } catch (err) {
+    if (!quiet) throw err;
+    state.netError = err.message || 'Sync failed'; renderNet();
+    return null;
+  }
+}
+
+/* ---------------------------------------------------------------- NFC */
+
+/** First text or URL record on the tag, as a string ('' if none). */
+function tagValue(message) {
+  if (!message || !message.records) return '';
+  for (const r of message.records) {
+    try {
+      if (r.recordType === 'url' || r.recordType === 'absolute-url') return new TextDecoder().decode(r.data);
+      if (r.recordType === 'text') return new TextDecoder(r.encoding || 'utf-8').decode(r.data);
+      if (r.recordType === 'smart-poster') {
+        for (const inner of r.toRecords() || []) {
+          if (inner.recordType === 'url') return new TextDecoder().decode(inner.data);
+        }
+      }
+    } catch {}
+  }
+  return '';
+}
+
+async function startNfc() {
+  if (!hasNfc) return false;
+  ensureAudio();
+  try {
+    const reader = new NDEFReader();
+    await reader.scan();
+    reader.addEventListener('reading', onReading);
+    reader.addEventListener('readingerror', () => {
+      // An unformatted blank tag can't be read but can still be written; the pending write handles it.
+      if (state.mode === 'program' && (enr.step === 'write' || enr.step === 'lock')) return;
+      showResult('warn', 'UNREADABLE', 'Could not read that tag', 'Hold it flat against the back of the phone and try again');
+      feedback('err');
+    });
+    state.reader = reader; state.scanning = true;
+    $('#nfcBtn').textContent = 'NFC active: tap a card';
+    $('#nfcBtn').disabled = true;
+    $('#nfcBtn').classList.add('live');
+    if (state.input === 'nfc') showReady();
+    requestWakeLock();
+    return true;
+  } catch (err) {
+    const local = location.protocol === 'file:' || location.protocol === 'content:';
+    const msg = local ? 'NFC does not work from a local file'
+              : err.name === 'NotAllowedError' ? 'NFC permission was denied'
+              : err.name === 'NotReadableError' ? 'NFC is off or busy'
+              : err.message;
+    showResult('err', 'NFC ERROR', msg, local ? 'Open the page from its https:// address (or localhost)'
+                                              : 'Turn on NFC in Android settings, then tap Start NFC again');
+    return false;
+  }
+}
+
+function onReading(event) {
+  if (state.mode === 'program') { programReading(event); return; }
+  const { serialNumber, message } = event;
+  const now = Date.now();
+  if (serialNumber && serialNumber === state.lastTap.uid && now - state.lastTap.t < SAME_TAG_MS) return;
+  state.lastTap = { uid: serialNumber, t: now };
+  handleCardValue(tagValue(message), 'nfc', serialNumber);
+}
+
+/* ---------------------------------------------------------------- Program a tag */
+
+function programSetStep(step) {
+  enr.step = step;
+  const order = ['scan', 'confirm', 'write', 'verify', 'lock'];
+  const at = step === 'done' ? order.length : step === 'error' ? order.indexOf('write') : order.indexOf(step);
+  document.querySelectorAll('#enrSteps li').forEach((li, i) => {
+    const off = li.dataset.step === 'lock' && !LOCK_TAGS;
+    li.classList.toggle('off', off);
+    li.classList.toggle('active', !off && i === at && step !== 'done');
+    li.classList.toggle('done', !off && i < at);
+  });
+  $('#enrScan').classList.toggle('hidden', step !== 'scan');
+  $('#enrConfirm').classList.toggle('hidden', step !== 'confirm');
+  $('#enrAction').classList.toggle('hidden', ['scan', 'confirm'].includes(step));
+  $('#enrCancel').classList.toggle('hidden', !['write', 'verify', 'lock', 'error'].includes(step));
+  $('#enrRetry').classList.toggle('hidden', step !== 'error');
+  $('#enrNext').classList.toggle('hidden', step !== 'done');
+}
+const programPrompt = t => { $('#enrPrompt').textContent = t; };
+
+/** Step 1: scan the QR sticker (or type the ID). */
+function programBegin(fromUser) {
+  if (enr.abort) enr.abort.abort();
+  // The card just handled is probably still in front of the camera: make its code leave
+  // the frame before it counts again, so "Next card" doesn't re-read the same sticker.
+  qr.last = { raw: enr.url || '', t: Date.now() };
+  Object.assign(enr, { id: '', url: '', uid: '', prev: '', abort: null, writtenAt: 0 });
+  $('#enrManual').value = '';
+  programSetStep('scan');
+  showResult('idle', 'PROGRAM A TAG', "Scan the card's QR sticker", 'or type the Cadet ID below the camera');
+  if (fromUser) startQr();
+}
+
+function programQr(raw, id) {
+  if (enr.step !== 'scan') return;
+  if (!id) { notACard(raw); return; }
+  programConfirm(id);
+}
+
+function programManual() {
+  const v = $('#enrManual').value.trim();
+  const id = ID_RE.test(v) ? normId(v) : cardId(v);
+  if (!id) { showResult('warn', 'INVALID ID', clip(v) || '(empty)', 'Cadet IDs are letters and digits only'); feedback('err'); return; }
+  programConfirm(id);
+}
+
+/** Step 2: show the ID large so the MAA can check it against the card. */
+function programConfirm(id) {
+  enr.id = id; enr.url = cardUrl(id);
+  stopQr();
+  const known = !!state.roster[id];
+  $('#enrId').textContent = id;
+  $('#enrName').textContent = known ? displayName(id) : 'Not on the roster: double-check this ID';
+  $('#enrName').classList.toggle('unknown', !known);
+  $('#enrUrl').textContent = 'Will write ' + enr.url;
+  programSetStep('confirm');
+  showResult(known ? 'info' : 'warn', 'CONFIRM ID', known ? displayName(id) : 'Not on roster', id);
+  feedback('dup');
+}
+
+/** Step 3: arm a write. It completes the moment a tag comes into range. */
+async function programWrite() {
+  if (!state.scanning && !(await startNfc())) return;
+  if (enr.abort) enr.abort.abort();
+  const ac = enr.abort = new AbortController();
+  enr.uid = ''; enr.prev = '';
+  programSetStep('write');
+  programPrompt(`Hold ${displayName(enr.id)}'s card flat against the back of the phone.`);
+  showResult('info', 'HOLD CARD TO PHONE', displayName(enr.id), `Writing ${enr.url}`);
+  try {
+    await state.reader.write({ records: [{ recordType: 'url', data: enr.url }] }, { signal: ac.signal });
+  } catch (e) {
+    if (ac !== enr.abort || e.name === 'AbortError') return;
+    programFail('WRITE FAILED', e.message || 'Could not write the tag',
+      'If the tag is locked, use a new tag. Otherwise hold the card still and tap Write again.');
+    return;
+  }
+  if (ac !== enr.abort) return;
+  enr.writtenAt = Date.now();
+  // Step 4: a separate read proves what is actually on the tag.
+  programSetStep('verify');
+  programPrompt('Written. Lift the card away from the phone, then tap it again to verify.');
+  showResult('info', 'LIFT AND TAP AGAIN', 'Verifying the tag',
+    `${enr.id}${enr.prev && enr.prev !== enr.id ? ' · replaced ' + enr.prev : ''}`);
+  feedback('dup');
+}
+
+/** NFC readings while in Program mode. */
+function programReading({ serialNumber: uid, message }) {
+  const value = tagValue(message);
+
+  if (enr.step === 'write') {           // the tap that receives the pending write
+    if (uid) enr.uid = uid;
+    const prev = cardId(value);
+    if (prev && prev !== enr.id) enr.prev = prev;
+    return;
+  }
+  if (enr.step === 'verify') {
+    // Events within a second of the write belong to the write tap, not the test read.
+    if (Date.now() - enr.writtenAt < 1000) { if (uid && !enr.uid) enr.uid = uid; return; }
+    if (enr.uid && uid && uid !== enr.uid) {
+      showResult('warn', 'DIFFERENT TAG', `This tag is UID ${uid}`, `Tap the tag that was just written (UID ${enr.uid})`);
+      feedback('err');
+      return;
+    }
+    if (!enr.uid) enr.uid = uid || '';
+    if (value !== enr.url) {
+      programFail('VERIFY FAILED', value ? `Tag reads ${clip(value)}` : 'Tag reads blank', `Expected ${enr.url}`);
+      return;
+    }
+    if (LOCK_TAGS) programLock(); else programDone(false);
+    return;
+  }
+  if (enr.step === 'lock') return;      // the pending lock completes on its own
+
+  // Any other step: just show what the tag holds.
+  const now = Date.now();
+  if (uid && uid === state.lastTap.uid && now - state.lastTap.t < SAME_TAG_MS) return;
+  state.lastTap = { uid, t: now };
+  const id = cardId(value);
+  showResult('info', id ? 'TAG HOLDS' : value ? 'OTHER DATA' : 'BLANK TAG',
+    id ? displayName(id) : value ? clip(value) : 'Nothing written on this tag',
+    `${id ? id + ' · ' : ''}UID ${uid || 'unknown'}`);
+}
+
+/** Step 5 (production only): make the tag permanently read-only. */
+async function programLock() {
+  if (!('makeReadOnly' in state.reader)) {
+    programFail('LOCK FAILED', 'This Chrome version cannot lock tags', 'Update Chrome on this phone');
+    return;
+  }
+  const ac = enr.abort = new AbortController();
+  programSetStep('lock');
+  programPrompt('Verified. Keep holding the card to lock it (or tap it again).');
+  showResult('info', 'LOCKING', displayName(enr.id), 'Keep the card against the phone');
+  try {
+    await state.reader.makeReadOnly({ signal: ac.signal });
+  } catch (e) {
+    if (ac !== enr.abort || e.name === 'AbortError') return;
+    programFail('LOCK FAILED', e.message || 'Could not lock the tag',
+      'The tag is written and verified but NOT locked. Tap Write again to retry.');
+    return;
+  }
+  if (ac === enr.abort) programDone(true);
+}
+
+function programFail(action, name, meta) {
+  if (enr.abort) { enr.abort.abort(); enr.abort = null; }
+  programSetStep('error');
+  programPrompt(meta);
+  showResult('err', action, name, meta);
+  feedback('err');
+}
+
+function programDone(locked) {
+  enr.abort = null;
+  state.lastTap = { uid: enr.uid, t: Date.now() };
+  programSetStep('done');
+  programPrompt(locked ? 'Tag written, verified and locked.'
+                       : 'Tag written and verified. Not locked (test mode), so it can be reused.');
+  showResult('in', locked ? 'VERIFIED & LOCKED' : 'VERIFIED', displayName(enr.id),
+    `${enr.id} · UID ${enr.uid || 'unknown'}${locked ? '' : ' · not locked'}`);
+  feedback('IN');
+  const now = new Date().toISOString();
+  const ev = { eventId: crypto.randomUUID(), kind: 'tag', cadetId: enr.id, uid: enr.uid, value: enr.url,
+               verified: true, locked, replaced: enr.prev || '', device: state.cfg.device || '', scannedAt: now };
+  addRecent({ eventId: ev.eventId, id: enr.id, action: 'TAG', time: now,
+              source: locked ? 'tag locked' : 'tag written', pending: true });
+  state.queue.push(ev); LS.set('queue', state.queue);
+  renderRecent();
+  flush();
+}
+
+/* ---------------------------------------------------------------- QR */
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Could not load the QR decoder (offline?)'));
+    document.head.appendChild(s);
+  });
+}
+
+/** Returns an async (video) => [rawValues] function, preferring the browser's built-in detector. */
+async function makeQrDetector() {
+  try {
+    if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) {
+      const d = new BarcodeDetector({ formats: ['qr_code'] });
+      return async v => (await d.detect(v)).map(c => c.rawValue);
+    }
+  } catch {}
+  if (!window.jsQR) await loadScript(JSQR_URL);
+  const canvas = document.createElement('canvas');
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  return async v => {
+    const w = v.videoWidth, h = v.videoHeight;
+    if (!w || !h) return [];
+    const s = Math.min(1, 720 / Math.max(w, h));
+    canvas.width = Math.round(w * s); canvas.height = Math.round(h * s);
+    g.drawImage(v, 0, 0, canvas.width, canvas.height);
+    const img = g.getImageData(0, 0, canvas.width, canvas.height);
+    const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    return r && r.data ? [r.data] : [];
+  };
+}
+
+async function startQr() {
+  if (qr.stream) return;
+  qr.wanted = true;
+  ensureAudio();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showResult('err', 'NO CAMERA', 'Camera is not available here', window.isSecureContext ? '' : 'The page must be opened over https:// (or localhost)');
+    qr.wanted = false; return;
+  }
+  try {
+    if (!qr.detect) qr.detect = await makeQrDetector();
+    qr.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    qr.wanted = false;
+    showResult('err', 'CAMERA ERROR', e.name === 'NotAllowedError' ? 'Camera permission was denied' : e.message,
+      'Allow camera access for this site in Chrome settings');
+    return;
+  }
+  const v = $('#qrVideo');
+  v.srcObject = qr.stream;
+  try { await v.play(); } catch {}
+  $('#qrOff').classList.add('hidden');
+  $('#qrBtn').textContent = 'Stop camera';
+  $('#qrBtn').classList.remove('primary');
+  requestWakeLock();
+  qr.timer = setInterval(qrTick, 180);
+  showReady();
+}
+
+function stopQr(keepWanted) {
+  clearInterval(qr.timer); qr.timer = null;
+  if (qr.stream) qr.stream.getTracks().forEach(t => t.stop());
+  qr.stream = null;
+  if (!keepWanted) qr.wanted = false;
+  const v = $('#qrVideo'); v.srcObject = null;
+  $('#qrOff').classList.remove('hidden');
+  $('#qrBtn').textContent = 'Start camera';
+  $('#qrBtn').classList.add('primary');
+}
+
+async function qrTick() {
+  const v = $('#qrVideo');
+  if (qr.busy || !qr.stream || v.readyState < 2) return;
+  qr.busy = true;
+  try {
+    const codes = await qr.detect(v);
+    if (codes.length) onQr(codes[0]);
+  } catch {} finally { qr.busy = false; }
+}
+
+function onQr(raw) {
+  const now = Date.now();
+  // While the same code stays in view, keep extending the hold instead of re-firing.
+  if (raw === qr.last.raw && now - qr.last.t < QR_HOLD_MS) { qr.last.t = now; return; }
+  qr.last = { raw, t: now };
+  const box = $('#qrBox'); box.classList.add('hit'); setTimeout(() => box.classList.remove('hit'), 400);
+  handleCardValue(raw, 'qr', '');
+}
+
+/* ---------------------------------------------------------------- wiring */
+
+async function requestWakeLock() {
+  try { if ('wakeLock' in navigator) state.wake = await navigator.wakeLock.request('screen'); } catch {}
+}
+
+function renderPanels() {
+  const prog = state.mode === 'program';
+  $('#inputs').classList.toggle('hidden', prog);
+  $('#inputsLabel').classList.toggle('hidden', prog);
+  for (const p of ['nfc', 'qr', 'manual']) $('#panel-' + p).classList.toggle('hidden', prog || p !== state.input);
+  $('#program').classList.toggle('hidden', !prog);
+}
+
+function setMode(mode, fromUser) {
+  const was = state.mode;
+  state.mode = mode;
+  document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
+  renderPanels();
+  if (mode === 'program' && was !== 'program') {
+    $('#enrCamSlot').appendChild($('#qrBox'));   // share the one camera view
+    programBegin(fromUser);
+    return;
+  }
+  if (mode !== 'program' && was === 'program') {
+    if (enr.abort) { enr.abort.abort(); enr.abort = null; }
+    $('#panel-qr').prepend($('#qrBox'));
+    if (state.input !== 'qr') stopQr();
+  }
+  showReady();
+}
+
+function setInput(input, fromUser) {
+  state.input = input; LS.set('input', input);
+  document.querySelectorAll('#inputs button').forEach(x => x.classList.toggle('active', x.dataset.input === input));
+  renderPanels();
+  if (input === 'qr') { if (fromUser) startQr(); } else stopQr();
+  if (input === 'manual' && fromUser) $('#manualId').focus();
+  showReady();
+}
+
+function loadCfgFromHash() {
+  if (!location.hash.includes('url=')) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  state.cfg = { url: p.get('url') || '', token: p.get('token') || '', device: p.get('device') || state.cfg.device || '' };
+  LS.set('cfg', state.cfg);
+  history.replaceState(null, '', location.pathname + location.search); // keep the token out of history
+}
+
+function fillSettings() {
+  $('#cfgUrl').value = state.cfg.url; $('#cfgToken').value = state.cfg.token; $('#cfgDevice').value = state.cfg.device;
+}
+function readSettings() {
+  state.cfg = { url: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim(), device: $('#cfgDevice').value.trim() };
+  LS.set('cfg', state.cfg);
+}
+
+function init() {
+  loadCfgFromHash();
+  ensureToday();
+
+  const notes = [];
+  if (!hasNfc) notes.push('NFC is not available in this browser (it works only in Chrome on Android). Use QR code or Manual.');
+  if (!window.isSecureContext) notes.push('This page is not on https:// or localhost, so NFC and the camera are blocked.');
+  if (notes.length) { $('#support').textContent = notes.join(' '); $('#support').classList.remove('hidden'); }
+  if (!hasNfc) {
+    $('#inputs button[data-input=nfc]').disabled = true;
+    $('#modes button[data-mode=program]').disabled = true;
+    $('#nfcBtn').disabled = true; $('#nfcBtn').textContent = 'NFC unavailable';
+  }
+
+  if (LOCK_TAGS) $('#testMode').classList.add('hidden');
+  if (!state.cfg.url || !state.cfg.token) $('#settings').classList.remove('hidden');
+  fillSettings();
+
+  $('#settingsBtn').onclick = () => { fillSettings(); $('#settings').classList.toggle('hidden'); };
+  $('#cfgSave').onclick = async () => {
+    readSettings(); $('#cfgMsg').textContent = 'Saved. Loading roster…';
+    const res = await loadRoster(true);
+    $('#cfgMsg').textContent = res ? `Connected. ${res.roster.length} cadets on roster.` : `Saved, but could not connect: ${state.netError}`;
+    if (res) { $('#settings').classList.add('hidden'); flush(); }
+  };
+  $('#cfgTest').onclick = async () => {
+    readSettings(); $('#cfgMsg').textContent = 'Testing…';
+    try {
+      const ping = await (await fetch(state.cfg.url, { redirect: 'follow' })).json();
+      if (!ping.ok) throw new Error('URL did not respond as the muster script');
+      const res = await loadRoster(false);
+      $('#cfgMsg').textContent = `Connected. ${res.roster.length} cadets on roster; ${Object.keys(res.status).length} scanned today.`;
+    } catch (e) {
+      $('#cfgMsg').textContent = `Failed: ${e.message}. Check the /exec URL, that access is "Anyone", and the token.`;
+    }
+  };
+  $('#cfgShare').onclick = async () => {
+    readSettings();
+    const link = `${location.origin}${location.pathname}#` + new URLSearchParams({ url: state.cfg.url, token: state.cfg.token });
+    try { await navigator.clipboard.writeText(link); $('#cfgMsg').textContent = 'Setup link copied. Send it only to MAA devices; it contains the token.'; }
+    catch { $('#cfgMsg').textContent = link; }
+  };
+
+  document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode, true));
+  document.querySelectorAll('#inputs button').forEach(b => b.onclick = () => setInput(b.dataset.input, true));
+
+  $('#nfcBtn').onclick = () => startNfc();
+  $('#qrBtn').onclick = () => (qr.stream ? stopQr() : startQr());
+  $('#qrOff').onclick = () => startQr();
+  $('#enrManualBtn').onclick = programManual;
+  $('#enrManual').addEventListener('keydown', e => { if (e.key === 'Enter') programManual(); });
+  $('#enrRescan').onclick = () => programBegin(true);
+  $('#enrConfirmBtn').onclick = () => programWrite();
+  $('#enrRetry').onclick = () => programWrite();
+  $('#enrCancel').onclick = () => programBegin(true);
+  $('#enrNext').onclick = () => programBegin(true);
+  $('#manualBtn').onclick = submitManual;
+  $('#manualId').addEventListener('keydown', e => { if (e.key === 'Enter') submitManual(); });
+
+  window.addEventListener('online', () => { state.netError = ''; flush(); });
+  window.addEventListener('offline', () => { state.netError = 'Offline'; renderNet(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (qr.stream) stopQr(true); // release the camera; resume when visible
+    } else {
+      if (state.scanning || qr.wanted) requestWakeLock();
+      if (qr.wanted && (state.mode === 'program' ? enr.step === 'scan' : state.input === 'qr')) startQr();
+      flush();
+    }
+  });
+  setInterval(flush, 15000);
+  setInterval(() => { if (!state.queue.length) loadRoster(true); }, 5 * 60 * 1000);
+
+  setInput(state.input, false);
+  setMode('auto', false);
+  renderRosterList(); renderAboard(); renderRecent(); renderNet();
+  loadRoster(true).then(flush);
+}
+
+init();
+</script>
+</body>
+</html>
