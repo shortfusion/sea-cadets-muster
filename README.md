@@ -113,6 +113,16 @@ Side effect worth knowing: because the tag holds a URL, an Android phone that ta
 
 In the Sheet, **Muster > Refresh Today sheet** builds an Aboard/Ashore view for the current drill date.
 
+### If Android shows "New tag scanned" or offers another browser
+
+That means Chrome was not listening when the card was tapped, so Android handled the tag itself (and, because cards hold a `https://` link, offered your default browser).
+
+- Open the app **in Chrome** (not Brave, Samsung Internet, etc.; only Chrome has Web NFC). A setup link opened from a text or email may open in your default browser instead; copy it into Chrome, or set Chrome as the default browser.
+- Easiest: in Chrome, menu (⋮) > **Add to Home screen**. The icon always opens the app in Chrome.
+- Keep the app on screen with the screen unlocked. After the first **Start NFC** permission, NFC starts automatically whenever the page loads; the green "● NFC active" button confirms it is listening.
+- Optional (Android 16): Settings > Apps > Special app access > **Launch via NFC**, and turn it off for browsers you don't want offered.
+- Still happening with the app open? Settings (gear) > **NFC diagnostics** shows whether Chrome received the tap.
+
 ### Check-in messages
 
 Whatever is in a cadet's **Notes** cell on the Roster is shown to the MAA, in a "MESSAGE FOR CADET" box, every time that cadet checks in (and on a repeat scan while they are in), with an extra triple tone and vibration so it isn't missed. Examples: `Report to XO`, `Confirm cadet brought lunch money`. It is not shown on check-out.

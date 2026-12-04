@@ -662,7 +662,21 @@ async function renderDiagInfo() {
   $('#diagLog').textContent = diag.log.join('\n') || '(no NFC events yet)';
 }
 
-async function startNfc() {
+/**
+ * Once the site has NFC permission, Chrome lets scanning start without a tap, so reloads
+ * (including picking up a new version) don't silently leave the phone not listening.
+ */
+async function autoStartNfc() {
+  if (!hasNfc || state.scanning) return;
+  try {
+    const p = await navigator.permissions.query({ name: 'nfc' });
+    if (p.state !== 'granted') return;
+    nlog('NFC permission already granted: starting automatically');
+    await startNfc(true);
+  } catch {}
+}
+
+async function startNfc(quiet) {
   if (!hasNfc) return false;
   ensureAudio();
   try {
@@ -687,6 +701,7 @@ async function startNfc() {
     return true;
   } catch (err) {
     nlog(`scan() failed: ${err.name}: ${err.message}`);
+    if (quiet) return false;
     const local = location.protocol === 'file:' || location.protocol === 'content:';
     const msg = local ? 'NFC does not work from a local file'
               : err.name === 'NotAllowedError' ? 'NFC permission was denied'
@@ -1111,6 +1126,7 @@ function init() {
     } else {
       if (state.scanning || qr.wanted) requestWakeLock();
       if (qr.wanted && (state.mode === 'program' ? enr.step === 'scan' : state.input === 'qr')) startQr();
+      autoStartNfc();
       flush();
     }
   });
@@ -1121,6 +1137,7 @@ function init() {
   setMode('auto', false);
   renderRosterList(); renderAboard(); renderRecent(); renderNet();
   loadRoster(true).then(flush);
+  autoStartNfc();
 }
 
 init();
