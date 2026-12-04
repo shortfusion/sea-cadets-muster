@@ -40,7 +40,7 @@ On Android Chrome, QR decoding uses the browser's built-in barcode detector. Els
 3. **Project Settings** (gear icon): set the time zone to `America/New_York`. Also set the Sheet's time zone under **File > Settings**.
 4. Select `setup` in the function dropdown and click **Run**. Approve the permissions prompt.
 5. Open the **Execution log**; copy the line `Access token: ...`. (Run `showToken` any time to see it again.)
-6. Fill in the **Roster** tab: `CadetID | Name | Rank | Notes`. Enter the ID only, not the URL. The column is plain text, so leading zeros are preserved.
+6. Fill in the **Roster** tab: `CadetID | Name | Rank | Notes`. Enter the ID only, not the URL. The column is plain text, so leading zeros are preserved. **Notes** is a message relayed to the MAA when that cadet checks in (see "Check-in messages" below).
 7. **Deploy > New deployment**, type **Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone**
@@ -112,6 +112,14 @@ Side effect worth knowing: because the tag holds a URL, an Android phone that ta
 - The camera is released when you leave the QR input or the app goes to the background.
 
 In the Sheet, **Muster > Refresh Today sheet** builds an Aboard/Ashore view for the current drill date.
+
+### Check-in messages
+
+Whatever is in a cadet's **Notes** cell on the Roster is shown to the MAA, in a "MESSAGE FOR CADET" box, every time that cadet checks in (and on a repeat scan while they are in), with an extra triple tone and vibration so it isn't missed. Examples: `Report to XO`, `Confirm cadet brought lunch money`. It is not shown on check-out.
+
+- It shows at every check-in until you clear the cell, so delete it once delivered.
+- Phones refresh the roster about every 5 minutes, but when online the Sheet also returns the current note with each check-in, so an edit made moments before arrival still appears.
+- The note is displayed on the MAA's screen, often within sight of other cadets, and is cached on the phone. Keep it to logistics; nothing medical, disciplinary or otherwise private.
 
 ## Log columns
 

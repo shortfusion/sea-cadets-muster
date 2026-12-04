@@ -12,7 +12,7 @@
  *      Copy the /exec URL into the phone app's Setup panel along with the token.
  *
  * Sheets:
- *   Roster: CadetID | Name | Rank | Notes      (you fill this in)
+ *   Roster: CadetID | Name | Rank | Notes      (you fill this in; Notes is shown to the MAA at check-in)
  *   Log:    one row per check-in / check-out   (the app fills this in)
  *   Tags:   one row per programmed + verified NFC tag (the app fills this in)
  *   Today:  who is aboard right now            (Muster menu > Refresh Today sheet)
@@ -155,7 +155,8 @@ function processEvent_(ev, ctx) {
   if (mode === 'auto' && last &&
       Math.abs(scanned.getTime() - last.time.getTime()) < DUPLICATE_WINDOW_SECONDS * 1000) {
     return { eventId: eventId, ok: true, duplicate: true, cadetId: id, name: name,
-             known: !!person, action: last.action, time: last.time.toISOString() };
+             known: !!person, action: last.action, time: last.time.toISOString(),
+             note: person && last.action === 'IN' ? person.note : '' };
   }
 
   const action = mode === 'in' ? 'IN' : mode === 'out' ? 'OUT'
@@ -165,7 +166,9 @@ function processEvent_(ev, ctx) {
                     String(ev.source || ''), String(ev.uid || ''), String(ev.device || ''), eventId]);
   ctx.last[key] = { action: action, time: scanned };
 
-  const outcome = { cadetId: id, name: name, known: !!person, action: action, time: scanned.toISOString() };
+  // The Roster's Notes column is relayed to the MAA when the cadet checks in.
+  const outcome = { cadetId: id, name: name, known: !!person, action: action, time: scanned.toISOString(),
+                    note: person && action === 'IN' ? person.note : '' };
   if (eventId) ctx.byEvent[eventId] = outcome;
   return Object.assign({ eventId: eventId, ok: true }, outcome);
 }
@@ -229,7 +232,7 @@ function snapshot_() {
     }
   });
   const roster = Object.keys(ctx.roster).map(id =>
-    ({ id: id, name: ctx.roster[id].name, rank: ctx.roster[id].rank }));
+    ({ id: id, name: ctx.roster[id].name, rank: ctx.roster[id].rank, note: ctx.roster[id].note }));
   return { ok: true, drillDate: ctx.today, roster: roster, status: status };
 }
 
@@ -278,9 +281,10 @@ function readRoster_(ss) {
   const sh = ss.getSheetByName(SHEET_ROSTER);
   const out = {};
   if (!sh || sh.getLastRow() < 2) return out;
-  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(r => {
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(r => {
     const id = normId_(r[0]);
-    if (id) out[id] = { name: String(r[1] || '').trim(), rank: String(r[2] || '').trim() };
+    if (id) out[id] = { name: String(r[1] || '').trim(), rank: String(r[2] || '').trim(),
+                        note: String(r[3] || '').trim() };
   });
   return out;
 }
